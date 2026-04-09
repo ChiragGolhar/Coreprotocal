@@ -1,0 +1,988 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #080b0f;
+    --bg2: #0d1117;
+    --bg3: rgba(255,255,255,0.04);
+    --surface: rgba(20,28,38,0.72);
+    --surface-solid: #141c26;
+    --border: rgba(0,255,163,0.18);
+    --border-hard: rgba(0,255,163,0.35);
+    --text: #dde8e0;
+    --muted: #6b8070;
+    --mint: #00ffa3;
+    --mint-dim: #00cc82;
+    --mint-dark: rgba(0,255,163,0.08);
+    --red: #ff3b3b;
+    --amber: #ffaa00;
+    --pixel-font: 'Press Start 2P', monospace;
+    --body-font: 'JetBrains Mono', monospace;
+    --shadow: 4px 4px 0px rgba(0,0,0,0.8);
+    --glow-mint: 0 0 8px rgba(0,255,163,0.9), 0 0 20px rgba(0,255,163,0.45), 0 0 40px rgba(0,255,163,0.2);
+    --glow-mint-soft: 0 0 6px rgba(0,255,163,0.6), 0 0 14px rgba(0,255,163,0.25);
+    --blur-panel: blur(12px) saturate(160%);
+  }
+
+  .light-mode {
+    --bg: #eceae3;
+    --bg2: #e0ddd6;
+    --bg3: rgba(0,0,0,0.03);
+    --surface: rgba(255,253,245,0.82);
+    --surface-solid: #fffdf5;
+    --border: rgba(0,160,90,0.22);
+    --border-hard: rgba(0,160,90,0.4);
+    --text: #141a16;
+    --muted: #5a7060;
+    --shadow: 4px 4px 0px rgba(0,0,0,0.15);
+    --glow-mint: 0 0 6px rgba(0,200,120,0.7), 0 0 16px rgba(0,200,120,0.3);
+    --glow-mint-soft: 0 0 4px rgba(0,200,120,0.5);
+    --mint: #00b870;
+    --mint-dim: #009a5c;
+    --mint-dark: rgba(0,180,100,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body-font);
+    font-size: 13px;
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  .auth-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    background: var(--bg);
+  }
+
+  .auth-logo {
+    font-family: var(--pixel-font);
+    font-size: 11px;
+    color: var(--mint);
+    text-align: center;
+    margin-bottom: 0.5rem;
+    line-height: 2;
+    text-shadow: var(--glow-mint);
+  }
+
+  .auth-sub {
+    font-family: var(--body-font);
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 2rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .auth-card {
+    background: var(--surface);
+    backdrop-filter: var(--blur-panel);
+    -webkit-backdrop-filter: var(--blur-panel);
+    border: 2px solid var(--border-hard);
+    box-shadow: var(--shadow), 0 0 30px rgba(0,255,163,0.06), inset 0 1px 0 rgba(255,255,255,0.06);
+    padding: 2rem;
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .pixel-label {
+    font-family: var(--pixel-font);
+    font-size: 7px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 6px;
+    margin-top: 16px;
+  }
+
+  .pixel-input {
+    width: 100%;
+    background: rgba(0,0,0,0.25);
+    border: 2px solid var(--border);
+    color: var(--text);
+    font-family: var(--body-font);
+    font-size: 14px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .pixel-input:focus {
+    border-color: var(--mint);
+    box-shadow: var(--glow-mint-soft);
+  }
+
+  .pixel-btn {
+    display: block;
+    width: 100%;
+    background: var(--mint);
+    color: #000;
+    border: 3px solid rgba(0,0,0,0.5);
+    box-shadow: var(--shadow), var(--glow-mint-soft);
+    font-family: var(--pixel-font);
+    font-size: 9px;
+    padding: 14px;
+    cursor: pointer;
+    text-align: center;
+    margin-top: 24px;
+    letter-spacing: 1px;
+    transition: transform 0.08s, box-shadow 0.08s;
+    text-transform: uppercase;
+  }
+
+  .pixel-btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 rgba(0,0,0,0.8), var(--glow-mint); }
+  .pixel-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 #000; }
+
+  .pixel-btn.secondary {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .toggle-label { font-family: var(--pixel-font); font-size: 7px; color: var(--muted); }
+
+  .toggle {
+    position: relative;
+    width: 40px;
+    height: 20px;
+    background: rgba(0,0,0,0.3);
+    border: 2px solid var(--border);
+    cursor: pointer;
+  }
+
+  .toggle.on { background: var(--mint-dark); border-color: var(--mint); box-shadow: var(--glow-mint-soft); }
+  .toggle-knob { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; background: var(--text); transition: left 0.15s; }
+  .toggle.on .toggle-knob { left: 22px; background: var(--mint); }
+
+  .app { display: none; }
+
+  .topbar {
+    background: var(--surface);
+    backdrop-filter: var(--blur-panel);
+    -webkit-backdrop-filter: var(--blur-panel);
+    border-bottom: 2px solid var(--border-hard);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 0 0 transparent;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-logo {
+    font-family: var(--pixel-font);
+    font-size: 8px;
+    color: var(--mint);
+    text-shadow: var(--glow-mint-soft);
+  }
+
+  .topbar-user { display: flex; align-items: center; gap: 10px; }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    background: var(--mint-dark);
+    border: 2px solid var(--mint);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--pixel-font);
+    font-size: 7px;
+    color: var(--mint);
+    box-shadow: var(--glow-mint-soft);
+  }
+
+  .topbar-mode-btn {
+    background: rgba(0,0,0,0.2);
+    border: 2px solid var(--border);
+    color: var(--text);
+    font-family: var(--pixel-font);
+    font-size: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 220px 1fr 200px;
+    gap: 0;
+    min-height: calc(100vh - 60px);
+  }
+
+  @media(max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar-right { display: none; }
+  }
+
+  .sidebar-left {
+    background: var(--surface);
+    backdrop-filter: var(--blur-panel);
+    -webkit-backdrop-filter: var(--blur-panel);
+    border-right: 2px solid var(--border);
+    padding: 16px;
+  }
+
+  .sidebar-section-title {
+    font-family: var(--pixel-font);
+    font-size: 7px;
+    color: var(--mint);
+    text-shadow: var(--glow-mint-soft);
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-family: var(--body-font);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    transition: all 0.12s;
+  }
+
+  .nav-item:hover, .nav-item.active {
+    border-color: var(--mint);
+    color: var(--mint);
+    background: var(--mint-dark);
+    text-shadow: var(--glow-mint-soft);
+    box-shadow: inset 0 0 12px rgba(0,255,163,0.05), var(--glow-mint-soft);
+  }
+
+  .nav-icon { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+
+  .main-content { padding: 16px; overflow-y: auto; }
+
+  .panel {
+    background: var(--surface);
+    backdrop-filter: var(--blur-panel);
+    -webkit-backdrop-filter: var(--blur-panel);
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.04);
+    padding: 16px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--mint), transparent);
+    opacity: 0.3;
+  }
+
+  .panel-title {
+    font-family: var(--pixel-font);
+    font-size: 8px;
+    color: var(--mint);
+    text-shadow: var(--glow-mint-soft);
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    letter-spacing: 1px;
+  }
+
+  .streak-display { text-align: center; padding: 16px 0; }
+
+  .streak-number {
+    font-family: var(--pixel-font);
+    font-size: 36px;
+    color: var(--mint);
+    display: block;
+    text-shadow: var(--glow-mint);
+    line-height: 1.2;
+    animation: streak-breathe 3s ease-in-out infinite;
+  }
+
+  @keyframes streak-breathe {
+    0%, 100% { text-shadow: 0 0 8px rgba(0,255,163,0.9), 0 0 20px rgba(0,255,163,0.45), 0 0 40px rgba(0,255,163,0.2); }
+    50% { text-shadow: 0 0 14px rgba(0,255,163,1), 0 0 32px rgba(0,255,163,0.6), 0 0 60px rgba(0,255,163,0.3); }
+  }
+
+  .streak-label {
+    font-family: var(--pixel-font);
+    font-size: 7px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .streak-warning {
+    background: rgba(255,59,59,0.15);
+    backdrop-filter: blur(6px);
+    color: #ff8888;
+    font-family: var(--pixel-font);
+    font-size: 7px;
+    padding: 10px;
+    text-align: center;
+    margin-top: 12px;
+    border: 2px solid rgba(255,59,59,0.5);
+    box-shadow: 0 0 12px rgba(255,59,59,0.25), inset 0 0 16px rgba(255,59,59,0.08);
+    animation: urgency-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes urgency-pulse {
+    0%, 100% {
+      box-shadow: 0 0 8px rgba(255,59,59,0.2), inset 0 0 12px rgba(255,59,59,0.05);
+      border-color: rgba(255,59,59,0.4);
+      color: #ff8888;
+    }
+    50% {
+      box-shadow: 0 0 20px rgba(255,59,59,0.5), inset 0 0 24px rgba(255,59,59,0.15);
+      border-color: rgba(255,100,100,0.9);
+      color: #ffbbbb;
+    }
+  }
+
+  .streak-grid {
+    display: grid;
+    grid-template-columns: repeat(26, 1fr);
+    gap: 2px;
+    margin-top: 14px;
+  }
+
+  .streak-dot {
+    width: 100%;
+    aspect-ratio: 1;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.04);
+    transition: background 0.2s;
+  }
+
+  .streak-dot.done { background: var(--mint); box-shadow: 0 0 3px rgba(0,255,163,0.5); border-color: var(--mint); }
+  .streak-dot.today { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 6px rgba(255,170,0,0.7); animation: pulse-dot 1s ease-in-out infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1;box-shadow:0 0 6px rgba(255,170,0,0.7)} 50%{opacity:0.6;box-shadow:0 0 14px rgba(255,170,0,1)} }
+
+  .shatter-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10,0,0,0.75);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 500px;
+  }
+
+  .shatter-overlay.active { display: flex; }
+
+  .shatter-box {
+    background: rgba(180,20,20,0.8);
+    backdrop-filter: blur(16px);
+    border: 4px solid rgba(255,80,80,0.7);
+    box-shadow: 0 0 40px rgba(255,60,60,0.4), 8px 8px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+    padding: 32px 40px;
+    text-align: center;
+    animation: shatter-in 0.3s cubic-bezier(0.36,0.07,0.19,0.97);
+  }
+
+  @keyframes shatter-in {
+    0% { transform: scale(1.5) rotate(-5deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .shatter-title {
+    font-family: var(--pixel-font);
+    font-size: 18px;
+    color: #fff;
+    text-shadow: 0 0 20px rgba(255,100,100,0.9), 3px 3px 0 #800;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .shatter-sub {
+    font-family: var(--body-font);
+    font-size: 12px;
+    color: #ffaaaa;
+    line-height: 1.8;
+  }
+
+  .shatter-close {
+    background: rgba(255,255,255,0.9);
+    color: var(--red);
+    border: 3px solid rgba(0,0,0,0.5);
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.5);
+    font-family: var(--pixel-font);
+    font-size: 7px;
+    padding: 12px 24px;
+    cursor: pointer;
+  }
+
+  .progress-track {
+    background: rgba(0,0,0,0.4);
+    border: 2px solid var(--border);
+    height: 28px;
+    box-shadow: inset 2px 2px 6px rgba(0,0,0,0.5);
+    position: relative;
+    margin: 8px 0;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--mint);
+    box-shadow: 0 0 10px rgba(0,255,163,0.8), 0 0 24px rgba(0,255,163,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+    transition: width 0.5s;
+    position: relative;
+    display: flex;
+    align-items: center;
+    animation: bar-glow-pulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes bar-glow-pulse {
+    0%,100% { box-shadow: 0 0 10px rgba(0,255,163,0.7), 0 0 20px rgba(0,255,163,0.3); }
+    50% { box-shadow: 0 0 18px rgba(0,255,163,1), 0 0 36px rgba(0,255,163,0.55), 0 0 50px rgba(0,255,163,0.25); }
+  }
+
+  .progress-text {
+    font-family: var(--pixel-font);
+    font-size: 7px;
+    color: #000;
+    margin-left: 8px;
+    white-space: nowrap;
+  }
+
+  .unlock-badge {
+    background: rgba(0,255,163,0.15);
+    border: 2px solid var(--mint);
+    box-shadow: var(--glow-mint-soft);
+    font-family: var(--pixel-font);
+    font-size: 6px;
+    padding: 5px 8px;
+    color: var(--mint);
+    display: inline-block;
+    margin-top: 8px;
+  }
+
+  .timer-display {
+    font-family: var(--pixel-font);
+    font-size: 28px;
+    color: var(--mint);
+    text-align: center;
+    text-shadow: var(--glow-mint);
+    padding: 16px 0;
+    letter-spacing: 2px;
+  }
+
+  .timer-controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+  .timer-btn {
+    background: rgba(0,0,0,0.25);
+    backdrop-filter: blur(4px);
+    border: 2px solid var(--border);
+    color: var(--text);
+    font-family: var(--pixel-font);
+    font-size: 7px;
+    padding: 8px 14px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.5);
+    transition: transform 0.08s;
+  }
+
+  .timer-btn:hover { transform: translate(-1px,-1px); }
+  .timer-btn.active { background: rgba(0,255,163,0.15); color: var(--mint); border-color: var(--mint); box-shadow: var(--glow-mint-soft); }
+
+  .lofi-bg {
+    background: rgba(0,0,0,0.4);
+    border: 2px solid var(--border);
+    padding: 12px;
+    text-align: center;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pixel-scene { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 60px; }
+
+  .lb-row {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    background: rgba(0,0,0,0.2);
+    backdrop-filter: blur(4px);
+    border: 2px solid var(--border);
+    margin-bottom: 6px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.4);
+    gap: 10px;
+    transition: box-shadow 0.2s;
+  }
+
+  .lb-row.gold { border-color: rgba(255,215,0,0.5); box-shadow: 3px 3px 0 rgba(0,0,0,0.4), 0 0 14px rgba(255,215,0,0.15); }
+  .lb-row.silver { border-color: rgba(192,192,192,0.4); }
+  .lb-row.bronze { border-color: rgba(205,127,50,0.4); }
+
+  .lb-rank { font-family: var(--pixel-font); font-size: 8px; width: 24px; text-align: center; }
+  .lb-trophy { font-size: 16px; width: 20px; display: flex; align-items: center; justify-content: center; }
+  .lb-name { flex: 1; font-family: var(--body-font); font-size: 13px; font-weight: 700; }
+  .lb-score { font-family: var(--pixel-font); font-size: 7px; color: var(--mint); text-shadow: var(--glow-mint-soft); }
+
+  .guild-member {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .status-aura {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.3);
+    flex-shrink: 0;
+  }
+
+  .aura-focus { background: var(--mint); box-shadow: 0 0 8px var(--mint), 0 0 16px rgba(0,255,163,0.4); }
+  .aura-gaming { background: var(--amber); box-shadow: 0 0 8px var(--amber), 0 0 16px rgba(255,170,0,0.4); }
+  .aura-sleep { background: rgba(80,80,80,0.6); }
+
+  .guild-name { flex: 1; font-family: var(--body-font); font-size: 11px; }
+  .guild-status { font-family: var(--pixel-font); font-size: 6px; color: var(--muted); }
+
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+
+  .metric-box {
+    background: rgba(0,0,0,0.25);
+    backdrop-filter: blur(6px);
+    border: 2px solid var(--border);
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.4);
+    padding: 12px;
+    text-align: center;
+  }
+
+  .metric-val {
+    font-family: var(--pixel-font);
+    font-size: 18px;
+    color: var(--mint);
+    text-shadow: var(--glow-mint-soft);
+    display: block;
+  }
+
+  .metric-lbl { font-family: var(--body-font); font-size: 11px; color: var(--muted); margin-top: 4px; display: block; }
+
+  .fomo-item {
+    padding: 10px 12px;
+    border-left: 3px solid var(--mint);
+    background: rgba(0,255,163,0.04);
+    backdrop-filter: blur(4px);
+    margin-bottom: 6px;
+    font-family: var(--body-font);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .fomo-time { font-family: var(--pixel-font); font-size: 6px; color: var(--muted); display: block; margin-bottom: 4px; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .sidebar-right {
+    background: var(--surface);
+    backdrop-filter: var(--blur-panel);
+    -webkit-backdrop-filter: var(--blur-panel);
+    border-left: 2px solid var(--border);
+    padding: 16px;
+  }
+
+  .stoic-quote {
+    background: rgba(0,255,163,0.04);
+    border-left: 3px solid var(--mint);
+    padding: 10px;
+    margin-top: 12px;
+    font-style: italic;
+    font-family: var(--body-font);
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+</style>
+
+<div class="auth-page" id="authPage">
+  <div class="auth-logo">FOCUS<br>FLOW</div>
+  <div class="auth-sub">The Iron Protocol</div>
+  <div class="auth-card">
+    <label class="pixel-label">User ID</label>
+    <input class="pixel-input" type="text" placeholder="enter_callsign" id="usernameInput" value="IRON_MONK">
+    <label class="pixel-label">Password</label>
+    <input class="pixel-input" type="password" placeholder="••••••••" value="discipline1">
+    <button class="pixel-btn" onclick="login()">[ ENTER THE DOJO ]</button>
+    <button class="pixel-btn secondary" onclick="">[ CREATE WARRIOR ]</button>
+    <div class="toggle-row">
+      <span class="toggle-label">White Mode</span>
+      <div class="toggle" id="authToggle" onclick="toggleMode(this)">
+        <div class="toggle-knob"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="mainApp">
+  <div class="topbar">
+    <div class="topbar-logo">FOCUSFLOW // IRON PROTOCOL</div>
+    <div class="topbar-user">
+      <button class="topbar-mode-btn" onclick="toggleAppMode()">MODE</button>
+      <div class="avatar">FF</div>
+      <span style="font-family:var(--body-font);font-size:12px;color:var(--muted);" id="topbarName">IRON_MONK</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="sidebar-left">
+      <div class="sidebar-section-title">// NAVIGATION</div>
+      <div class="nav-item active" onclick="showSection('dashboard',this)"><div class="nav-icon">◈</div> Dashboard</div>
+      <div class="nav-item" onclick="showSection('timer',this)"><div class="nav-icon">⏱</div> Deep Work</div>
+      <div class="nav-item" onclick="showSection('vault',this)"><div class="nav-icon">◆</div> Gaming Vault</div>
+      <div class="nav-item" onclick="showSection('arena',this)"><div class="nav-icon">★</div> Global Arena</div>
+      <div class="nav-item" onclick="showSection('fomo',this)"><div class="nav-icon">◉</div> FOMO Summary</div>
+      <div class="nav-item" onclick="showSection('discipline',this)"><div class="nav-icon">◇</div> Discipline</div>
+
+      <div style="margin-top:24px;border-top:1px solid var(--border);padding-top:16px;">
+        <div class="sidebar-section-title">// THE GUILD</div>
+        <div class="guild-member"><div class="status-aura aura-focus"></div><div class="guild-name">void_samurai</div><div class="guild-status">FOCUS</div></div>
+        <div class="guild-member"><div class="status-aura aura-gaming"></div><div class="guild-name">neon_stoic</div><div class="guild-status">GAME</div></div>
+        <div class="guild-member"><div class="status-aura aura-sleep"></div><div class="guild-name">pixel_monk</div><div class="guild-status">SLEEP</div></div>
+        <div class="guild-member"><div class="status-aura aura-focus"></div><div class="guild-name">the_cipher</div><div class="guild-status">FOCUS</div></div>
+      </div>
+    </div>
+
+    <div class="main-content" style="position:relative;">
+
+      <div class="shatter-overlay" id="shatterOverlay">
+        <div class="shatter-box">
+          <span class="shatter-title">STREAK<br>SHATTERED</span>
+          <div class="shatter-sub">You broke the chain.<br>No mercy. No restore.<br>Start from zero.</div>
+        </div>
+        <button class="shatter-close" onclick="closeShatter()">[ ACCEPT & REBUILD ]</button>
+      </div>
+
+      <div class="section active" id="section-dashboard">
+        <div class="panel">
+          <div class="panel-title">◈ THE IRON STREAK</div>
+          <div class="streak-display">
+            <span class="streak-number" id="streakNum">47</span>
+            <div class="streak-label">CONSECUTIVE DAYS — NO EXCEPTIONS</div>
+            <div class="streak-warning">DAILY CHECK-IN DUE IN 04:23:11</div>
+          </div>
+          <div class="streak-grid" id="streakGrid"></div>
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+            <button class="timer-btn active" onclick="checkIn()">[ CHECK IN TODAY ]</button>
+            <button class="timer-btn" onclick="triggerShatter()">[ SIMULATE MISS ]</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">◉ TODAY'S MISSION</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+            <div class="metric-box">
+              <span class="metric-val" style="color:var(--mint);">4h 20m</span>
+              <span class="metric-lbl">Deep Work</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-val" style="color:var(--amber);text-shadow:0 0 8px rgba(255,170,0,0.7);">2.1h</span>
+              <span class="metric-lbl">Gaming Unlocked</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-val" style="color:var(--red);text-shadow:0 0 8px rgba(255,59,59,0.6);">3</span>
+              <span class="metric-lbl">Blocks Resisted</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="section-timer">
+        <div class="panel">
+          <div class="panel-title">⏱ DEEP WORK TIMER</div>
+          <div class="lofi-bg">
+            <svg width="100%" height="60" viewBox="0 0 400 60">
+              <rect width="400" height="60" fill="rgba(0,0,0,0.6)"/>
+              <rect x="20" y="8" width="20" height="20" fill="#ffd700" opacity="0.8"/>
+              <rect x="22" y="10" width="16" height="16" fill="#ffd700"/>
+              <rect x="24" y="10" width="12" height="12" fill="#ffee66"/>
+              <rect x="60" y="10" width="2" height="2" fill="#fff" opacity="0.6"/>
+              <rect x="120" y="18" width="2" height="2" fill="#fff" opacity="0.4"/>
+              <rect x="200" y="8" width="2" height="2" fill="#fff" opacity="0.7"/>
+              <rect x="280" y="15" width="2" height="2" fill="#fff" opacity="0.5"/>
+              <rect x="350" y="10" width="2" height="2" fill="#fff" opacity="0.6"/>
+              <rect x="0" y="45" width="400" height="2" fill="#00ffa3" opacity="0.2"/>
+              <rect x="140" y="30" width="120" height="15" fill="#111"/>
+              <rect x="150" y="25" width="100" height="12" fill="#0d1117" stroke="rgba(0,255,163,0.3)" stroke-width="1"/>
+              <rect x="155" y="27" width="90" height="8" fill="#00ffa3" opacity="0.12"/>
+              <rect x="157" y="28" width="4" height="2" fill="#00ffa3" opacity="0.4"/>
+              <rect x="163" y="28" width="4" height="2" fill="#00ffa3" opacity="0.4"/>
+              <rect x="169" y="28" width="4" height="2" fill="#00ffa3" opacity="0.3"/>
+              <rect x="175" y="28" width="4" height="2" fill="#00ffa3" opacity="0.4"/>
+            </svg>
+          </div>
+          <div class="timer-display" id="timerDisplay">25:00</div>
+          <div class="timer-controls">
+            <button class="timer-btn" onclick="setTimer(25)">POMO 25</button>
+            <button class="timer-btn" onclick="setTimer(52)">FLOW 52</button>
+            <button class="timer-btn" onclick="setTimer(90)">DEEP 90</button>
+            <button class="timer-btn active" id="timerStartBtn" onclick="toggleTimer()">[ START ]</button>
+          </div>
+          <div style="margin-top:14px;background:rgba(0,0,0,0.25);backdrop-filter:blur(6px);border:1px solid var(--border);padding:10px;">
+            <div style="font-family:var(--pixel-font);font-size:7px;color:var(--muted);margin-bottom:6px;">CURRENT SESSION GAINS</div>
+            <div style="display:flex;gap:20px;font-family:var(--body-font);font-size:12px;color:var(--mint);text-shadow:var(--glow-mint-soft);">
+              <span>+47 focus pts</span><span>+23m unlock earned</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="section-vault">
+        <div class="panel">
+          <div class="panel-title">◆ GAMING CONTROL VAULT</div>
+          <div style="margin-bottom:8px;font-family:var(--body-font);font-size:12px;color:var(--muted);">Focus minutes earned today: <span style="color:var(--mint);text-shadow:var(--glow-mint-soft);font-weight:700;">260 / 300</span></div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:87%">
+              <span class="progress-text">87% — 2h 6m UNLOCKED</span>
+            </div>
+          </div>
+          <div style="margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            <div style="background:rgba(0,255,163,0.06);backdrop-filter:blur(6px);border:2px solid var(--mint);box-shadow:var(--glow-mint-soft);padding:10px;text-align:center;">
+              <div class="unlock-badge">UNLOCKED</div>
+              <div style="font-family:var(--pixel-font);font-size:7px;margin-top:6px;color:var(--text);">Steam</div>
+            </div>
+            <div style="background:rgba(0,255,163,0.06);backdrop-filter:blur(6px);border:2px solid var(--mint);box-shadow:var(--glow-mint-soft);padding:10px;text-align:center;">
+              <div class="unlock-badge">UNLOCKED</div>
+              <div style="font-family:var(--pixel-font);font-size:7px;margin-top:6px;color:var(--text);">YouTube</div>
+            </div>
+            <div style="background:rgba(0,0,0,0.25);backdrop-filter:blur(6px);border:2px solid var(--border);padding:10px;text-align:center;">
+              <div style="background:rgba(255,59,59,0.15);border:2px solid rgba(255,59,59,0.5);font-family:var(--pixel-font);font-size:6px;padding:5px 8px;color:#ff8888;display:inline-block;">LOCKED</div>
+              <div style="font-family:var(--pixel-font);font-size:7px;margin-top:6px;color:var(--muted);">Netflix</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+            <div style="font-family:var(--pixel-font);font-size:7px;color:var(--muted);margin-bottom:8px;">UNLOCK THRESHOLDS</div>
+            <div style="font-family:var(--body-font);font-size:12px;line-height:2.2;color:var(--text);">
+              60 min → 30m Gaming &nbsp;&nbsp; 120 min → 1h Gaming<br>
+              180 min → 2h Gaming &nbsp;&nbsp; 300 min → All Unlocked
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="section-arena">
+        <div class="panel">
+          <div class="panel-title">★ GLOBAL ARENA — TOP WARRIORS</div>
+          <div class="lb-row gold">
+            <div class="lb-rank" style="color:#ffd700;text-shadow:0 0 8px rgba(255,215,0,0.8);">01</div>
+            <div class="lb-trophy"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="4" y="0" width="8" height="8" fill="#ffd700"/><rect x="3" y="7" width="10" height="2" fill="#ffd700"/><rect x="6" y="9" width="4" height="2" fill="#b8860b"/><rect x="4" y="11" width="8" height="2" fill="#b8860b"/><rect x="1" y="2" width="3" height="4" fill="#ffd700"/><rect x="12" y="2" width="3" height="4" fill="#ffd700"/></svg></div>
+            <div class="lb-name">void_samurai</div>
+            <div class="lb-score">312 day streak<br>9,840 pts</div>
+          </div>
+          <div class="lb-row silver">
+            <div class="lb-rank" style="color:#c0c0c0;">02</div>
+            <div class="lb-trophy"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="4" y="0" width="8" height="8" fill="#c0c0c0"/><rect x="3" y="7" width="10" height="2" fill="#c0c0c0"/><rect x="6" y="9" width="4" height="2" fill="#888"/><rect x="4" y="11" width="8" height="2" fill="#888"/><rect x="1" y="2" width="3" height="4" fill="#c0c0c0"/><rect x="12" y="2" width="3" height="4" fill="#c0c0c0"/></svg></div>
+            <div class="lb-name">IRON_MONK</div>
+            <div class="lb-score">47 day streak<br>4,230 pts</div>
+          </div>
+          <div class="lb-row bronze">
+            <div class="lb-rank" style="color:#cd7f32;">03</div>
+            <div class="lb-trophy"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="4" y="0" width="8" height="8" fill="#cd7f32"/><rect x="3" y="7" width="10" height="2" fill="#cd7f32"/><rect x="6" y="9" width="4" height="2" fill="#8b4513"/><rect x="4" y="11" width="8" height="2" fill="#8b4513"/><rect x="1" y="2" width="3" height="4" fill="#cd7f32"/><rect x="12" y="2" width="3" height="4" fill="#cd7f32"/></svg></div>
+            <div class="lb-name">the_cipher</div>
+            <div class="lb-score">38 day streak<br>3,190 pts</div>
+          </div>
+          <div style="margin-top:16px;padding:12px;background:rgba(0,0,0,0.25);backdrop-filter:blur(6px);border:1px solid var(--border);font-family:var(--body-font);font-size:12px;color:var(--muted);line-height:2.2;">
+            YOUR RANK: #2 GLOBALLY — GAP TO #1: 5,610 pts — 187 focus days needed
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="section-fomo">
+        <div class="panel">
+          <div class="panel-title">◉ FOMO SUMMARY — DELAYED DISPATCH</div>
+          <div style="background:rgba(255,170,0,0.06);backdrop-filter:blur(6px);border:2px solid rgba(255,170,0,0.35);box-shadow:0 0 14px rgba(255,170,0,0.1);padding:10px;margin-bottom:14px;font-family:var(--pixel-font);font-size:7px;color:var(--amber);">
+            NOTIFICATIONS HELD DURING DEEP WORK — REVIEWED NOW
+          </div>
+          <div class="fomo-item"><span class="fomo-time">HELD 3.5 HOURS AGO</span>discord: void_samurai just hit a 1-year streak milestone</div>
+          <div class="fomo-item"><span class="fomo-time">HELD 2.1 HOURS AGO</span>guild: new weekly challenge — "no social media for 7 days"</div>
+          <div class="fomo-item"><span class="fomo-time">HELD 1.4 HOURS AGO</span>steam: neon_stoic started playing Elden Ring</div>
+          <div class="fomo-item"><span class="fomo-time">HELD 0.8 HOURS AGO</span>leaderboard: you were overtaken in weekly hours by the_cipher</div>
+          <div style="margin-top:12px;font-family:var(--body-font);font-size:12px;color:var(--muted);line-height:1.9;">
+            Total suppressed today: <span style="color:var(--mint);text-shadow:var(--glow-mint-soft);">23 notifications</span><br>
+            You lost nothing. You gained 4h 20m.
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="section-discipline">
+        <div class="panel">
+          <div class="panel-title">◇ DISCIPLINE METRIC — BLACKLIST LOG</div>
+          <div class="metric-grid">
+            <div class="metric-box"><span class="metric-val">17</span><span class="metric-lbl">Blocks Today</span></div>
+            <div class="metric-box"><span class="metric-val">341</span><span class="metric-lbl">Blocks This Month</span></div>
+            <div class="metric-box"><span class="metric-val" style="color:var(--amber);text-shadow:0 0 8px rgba(255,170,0,0.6);">98%</span><span class="metric-lbl">Resistance Rate</span></div>
+            <div class="metric-box"><span class="metric-val" style="color:var(--red);text-shadow:0 0 8px rgba(255,59,59,0.6);">2</span><span class="metric-lbl">Slips This Week</span></div>
+          </div>
+          <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px;">
+            <div style="font-family:var(--pixel-font);font-size:7px;color:var(--muted);margin-bottom:8px;">BLACKLISTED DOMAINS</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <span style="background:rgba(255,59,59,0.12);color:#ff8888;border:2px solid rgba(255,59,59,0.4);font-family:var(--pixel-font);font-size:6px;padding:4px 8px;">reddit.com</span>
+              <span style="background:rgba(255,59,59,0.12);color:#ff8888;border:2px solid rgba(255,59,59,0.4);font-family:var(--pixel-font);font-size:6px;padding:4px 8px;">twitter.com</span>
+              <span style="background:rgba(255,59,59,0.12);color:#ff8888;border:2px solid rgba(255,59,59,0.4);font-family:var(--pixel-font);font-size:6px;padding:4px 8px;">instagram.com</span>
+              <span style="background:rgba(255,59,59,0.12);color:#ff8888;border:2px solid rgba(255,59,59,0.4);font-family:var(--pixel-font);font-size:6px;padding:4px 8px;">tiktok.com</span>
+              <span style="background:rgba(255,59,59,0.12);color:#ff8888;border:2px solid rgba(255,59,59,0.4);font-family:var(--pixel-font);font-size:6px;padding:4px 8px;">youtube.com*</span>
+            </div>
+          </div>
+          <div style="margin-top:14px;background:rgba(0,255,163,0.04);backdrop-filter:blur(4px);border-left:3px solid var(--mint);padding:10px;font-family:var(--body-font);font-size:12px;line-height:1.9;color:var(--muted);font-style:italic;">
+            "Discipline is not a sacrifice. It is the selection of what matters."
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-right">
+      <div class="sidebar-section-title">// STOIC EDGE</div>
+      <div style="font-family:var(--pixel-font);font-size:7px;color:var(--mint);text-shadow:var(--glow-mint-soft);line-height:2;">TODAY'S DIRECTIVE:</div>
+      <div class="stoic-quote">
+        "You have power over your mind, not outside events. Realize this, and you will find strength."
+        <div style="margin-top:6px;font-family:var(--pixel-font);font-size:6px;color:var(--muted);font-style:normal;">— Marcus Aurelius</div>
+      </div>
+      <div style="margin-top:20px;">
+        <div class="sidebar-section-title">// WEEKLY SCORE</div>
+        <div style="display:flex;flex-direction:column;gap:4px;font-family:var(--body-font);">
+          <div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);">Mon</span><span style="color:var(--mint);text-shadow:var(--glow-mint-soft);">✓ 5h 12m</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);">Tue</span><span style="color:var(--mint);text-shadow:var(--glow-mint-soft);">✓ 4h 47m</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);">Wed</span><span style="color:var(--mint);text-shadow:var(--glow-mint-soft);">✓ 6h 01m</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);">Thu</span><span style="color:var(--amber);text-shadow:0 0 6px rgba(255,170,0,0.6);">► 4h 20m</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted);">Fri</span><span style="color:var(--border);">- - - -</span></div>
+        </div>
+      </div>
+      <div style="margin-top:20px;">
+        <div class="sidebar-section-title">// STREAK HALL</div>
+        <div style="font-family:var(--body-font);font-size:12px;line-height:2.5;color:var(--text);">
+          CURRENT: <span style="color:var(--mint);text-shadow:var(--glow-mint-soft);">47 days</span><br>
+          BEST: <span style="color:var(--amber);">94 days</span><br>
+          TOTAL: <span style="color:var(--text);">312 days</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let timerRunning=false,timerSeconds=25*60,timerInterval=null,currentStreak=47,isLightMode=false;
+
+  function login(){
+    const name=document.getElementById('usernameInput').value||'IRON_MONK';
+    document.getElementById('topbarName').textContent=name;
+    document.getElementById('authPage').style.display='none';
+    document.getElementById('mainApp').style.display='block';
+    buildStreakGrid();
+  }
+
+  function toggleMode(el){
+    el.classList.toggle('on');
+    isLightMode=el.classList.contains('on');
+    document.body.classList.toggle('light-mode',isLightMode);
+  }
+
+  function toggleAppMode(){
+    isLightMode=!isLightMode;
+    document.body.classList.toggle('light-mode',isLightMode);
+  }
+
+  function showSection(id,el){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.getElementById('section-'+id).classList.add('active');
+    el.classList.add('active');
+  }
+
+  function buildStreakGrid(){
+    const grid=document.getElementById('streakGrid');
+    grid.innerHTML='';
+    for(let i=0;i<52;i++){
+      const dot=document.createElement('div');
+      dot.className='streak-dot';
+      if(i<currentStreak-1) dot.classList.add('done');
+      else if(i===currentStreak-1) dot.classList.add('today');
+      grid.appendChild(dot);
+    }
+  }
+
+  function checkIn(){
+    currentStreak++;
+    document.getElementById('streakNum').textContent=currentStreak;
+    buildStreakGrid();
+  }
+
+  function triggerShatter(){
+    document.getElementById('shatterOverlay').classList.add('active');
+  }
+
+  function closeShatter(){
+    currentStreak=0;
+    document.getElementById('streakNum').textContent='0';
+    buildStreakGrid();
+    document.getElementById('shatterOverlay').classList.remove('active');
+  }
+
+  function setTimer(minutes){
+    timerSeconds=minutes*60;
+    if(timerInterval){clearInterval(timerInterval);timerInterval=null;timerRunning=false;}
+    document.getElementById('timerStartBtn').textContent='[ START ]';
+    document.getElementById('timerStartBtn').classList.add('active');
+    updateTimerDisplay();
+  }
+
+  function toggleTimer(){
+    if(!timerRunning){
+      timerRunning=true;
+      document.getElementById('timerStartBtn').textContent='[ PAUSE ]';
+      timerInterval=setInterval(()=>{
+        if(timerSeconds>0){timerSeconds--;updateTimerDisplay();}
+        else{clearInterval(timerInterval);timerRunning=false;document.getElementById('timerStartBtn').textContent='[ START ]';}
+      },1000);
+    } else {
+      clearInterval(timerInterval);timerRunning=false;
+      document.getElementById('timerStartBtn').textContent='[ START ]';
+    }
+  }
+
+  function updateTimerDisplay(){
+    const m=Math.floor(timerSeconds/60).toString().padStart(2,'0');
+    const s=(timerSeconds%60).toString().padStart(2,'0');
+    document.getElementById('timerDisplay').textContent=m+':'+s;
+  }
+
+  buildStreakGrid();
+</script>
